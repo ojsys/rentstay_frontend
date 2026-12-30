@@ -16,6 +16,7 @@ import AvailabilityCalendar from '../../components/stays/AvailabilityCalendar';
 const StayMap = lazy(() => import('../../components/stays/StayMap'));
 import { nightsBetween, buildUnavailableSet, fromISODate } from '../../utils/dates';
 import { listingShareUrl } from '../../utils/links';
+import { usePageTitle } from '../../hooks/usePageTitle';
 import ShareButton from '../../components/common/ShareButton';
 import { ShareLinks, FloatingShare } from '../../components/common/SocialShare';
 import StayExperiences, { TripLines } from '../../components/experiences/StayExperiences';
@@ -71,6 +72,7 @@ const ListingDetail = () => {
 
   const [loading, setLoading] = useState(true);
   const [listing, setListing] = useState(null);
+  usePageTitle(listing?.page_title);
 
   const [checkIn, setCheckIn] = useState(searchParams.get('check_in') || '');
   const [checkOut, setCheckOut] = useState(searchParams.get('check_out') || '');

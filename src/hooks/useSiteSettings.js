@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { siteSettingsAPI } from '../services/api';
+import { setSiteTitle } from './usePageTitle';
 
 /**
  * Custom hook to fetch and manage site settings (logo, favicon, etc.)
@@ -33,7 +34,7 @@ export const useSiteSettings = () => {
 
         // Update document title if site name exists
         if (response.data.site_name) {
-          document.title = response.data.site_name;
+          setSiteTitle(response.data.site_name);
         }
 
         // Update primary color as CSS variable (optional)

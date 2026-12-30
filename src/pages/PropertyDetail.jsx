@@ -6,6 +6,7 @@ import { applicationAPI } from '../services/api';
 import toast from 'react-hot-toast';
 import useAuthStore from '../store/authStore';
 import { getErrorMessage } from '../utils/errors';
+import { usePageTitle } from '../hooks/usePageTitle';
 import ShareButton from '../components/common/ShareButton';
 import { propertyShareUrl } from '../utils/links';
 import { ShareLinks, FloatingShare } from '../components/common/SocialShare';
@@ -30,6 +31,7 @@ const PropertyDetail = () => {
   const { isAuthenticated, user } = useAuthStore();
   const [loading, setLoading] = useState(true);
   const [property, setProperty] = useState(null);
+  usePageTitle(property?.page_title);
   // The floating share bar steps aside while the inline row is on screen.
   const [inlineShareVisible, setInlineShareVisible] = useState(false);
   const [pendingApproval, setPendingApproval] = useState(false);
