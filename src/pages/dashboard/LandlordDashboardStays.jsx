@@ -103,7 +103,7 @@ const LandlordDashboardStays = () => {
   const loadListings = async () => {
     try {
       setListingsLoading(true);
-      const params = { mine: 1 };
+      const params = { mine: 1, page_size: 100 };
       if (filters.q) params.q = filters.q;
       if (filters.status) params.status = filters.status;
       if (filters.type) params.type = filters.type;
@@ -123,7 +123,7 @@ const LandlordDashboardStays = () => {
   useEffect(() => { loadListings(); }, [filters]); // eslint-disable-line
   useEffect(() => { if (activeSection !== 'listings') loadBookings(); }, [activeSection]);
 
-  const publish = async (id) => { try { await staysAPI.publish(id); loadListings(); toast.success('Published'); } catch { toast.error('Failed'); } };
+  const publish = async (id) => { try { await staysAPI.publish(id); loadListings(); toast.success('Published'); } catch (e) { toast.error(getErrorMessage(e, 'Failed to publish')); } };
   const unpublish = async (id) => { try { await staysAPI.unpublish(id); loadListings(); toast.success('Unpublished'); } catch { toast.error('Failed'); } };
   const approve = async (id) => { try { await staysAPI.approveBooking(id); toast.success('Approved'); loadBookings(); } catch { toast.error('Failed'); } };
 

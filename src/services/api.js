@@ -336,6 +336,7 @@ export const dashboardAPI = {
 // Stays (short-term rentals)
 export const staysAPI = {
   listListings: (params) => api.get('/stays/listings/', { params }),
+  facets: (params) => api.get('/stays/listings/facets/', { params }),
   getListing: (id) => api.get(`/stays/listings/${id}/`),
   createListing: (data) => api.post('/stays/listings/', data),
   updateListing: (id, data) => api.patch(`/stays/listings/${id}/`, data),

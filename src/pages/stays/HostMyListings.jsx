@@ -27,7 +27,7 @@ const HostMyListings = () => {
 
   const load = async () => {
     try {
-      const params = { mine: 1 };
+      const params = { mine: 1, page_size: 100 };
       if (filters.q) params.q = filters.q;
       if (filters.status) params.status = filters.status;
       if (filters.type) params.type = filters.type;

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Star, Zap, Home, DoorOpen, BedDouble, ArrowRight } from 'lucide-react';
 import { listingPath } from '../../utils/links';
+import { placeTypeLabel } from '../../utils/stayOptions';
 
 const TYPE_LABELS = { entire: 'Entire place', private_room: 'Private room', shared_room: 'Shared room' };
 const TYPE_ICONS = { entire: Home, private_room: DoorOpen, shared_room: BedDouble };
@@ -34,12 +35,15 @@ const StayCard = ({ listing, checkIn, checkOut, guests = 1 }) => {
           <h3 className="font-semibold text-dark-900 text-sm line-clamp-1 flex-1">{listing.title}</h3>
           <div className="flex items-center gap-0.5 text-xs text-dark-600 flex-shrink-0">
             <Star size={12} className="fill-dark-800 text-dark-800" />
-            <span>New</span>
+            <span>{listing.avg_rating || 'New'}</span>
           </div>
         </div>
+        {listing.location?.display && (
+          <p className="text-xs text-dark-600 line-clamp-1">{listing.location.display}</p>
+        )}
         <div className="flex items-center gap-1.5 text-xs text-dark-500">
           <TypeIcon size={11} />
-          <span className="capitalize">{TYPE_LABELS[listing.listing_type] || listing.listing_type}</span>
+          <span className="capitalize">{placeTypeLabel(listing.place_type) || TYPE_LABELS[listing.listing_type] || listing.listing_type}</span>
           <span>·</span>
           <span>{listing.capacity_adults} guest{listing.capacity_adults !== 1 ? 's' : ''}</span>
           <span>·</span>

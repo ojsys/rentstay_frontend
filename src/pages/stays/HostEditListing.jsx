@@ -10,14 +10,9 @@ import {
 import RichTextEditor from '../../components/common/RichTextEditor';
 import toast from 'react-hot-toast';
 import { getErrorMessage } from '../../utils/errors';
+import { AMENITY_OPTIONS, PLACE_TYPES } from '../../utils/stayOptions';
 // Leaflet is ~150 KB — kept out of the main bundle.
 const LocationPicker = lazy(() => import('../../components/stays/LocationPicker'));
-
-const AMENITY_OPTIONS = [
-  'WiFi', 'Air conditioning', 'Kitchen', 'Hot water', 'TV',
-  'Generator/backup power', 'Parking', 'Security', 'Washing machine',
-  'Swimming pool', 'Gym', 'Breakfast included', 'Pet friendly', 'Elevator',
-];
 
 const LISTING_TYPES = [
   { value: 'entire', icon: Home, label: 'Entire place', desc: 'Guests have the whole place to themselves' },
@@ -145,6 +140,8 @@ const HostEditListing = () => {
 
   const submit = async (e) => {
     e.preventDefault();
+    if (!form.place_type) { toast.error('Choose what kind of place it is'); return; }
+    if (!form.state_id && !form.property_id) { toast.error('Choose the state your stay is in'); return; }
     setSaving(true);
     try {
       const payload = { ...form };
@@ -425,6 +422,13 @@ const HostEditListing = () => {
             </div>
           </div>
           <div>
+            <FieldLabel>Kind of place</FieldLabel>
+            <select name="place_type" value={form.place_type || ''} onChange={onChange} className="input w-full" aria-label="Kind of place" required>
+              <option value="">— Select —</option>
+              {PLACE_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+            </select>
+          </div>
+          <div>
             <FieldLabel>Space type</FieldLabel>
             <div className="space-y-2">
               {LISTING_TYPES.map(({ value, icon: Icon, label, desc }) => (
@@ -501,7 +505,7 @@ const HostEditListing = () => {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <FieldLabel>State</FieldLabel>
-              <select value={form.state_id || ''} onChange={onStateChange} className="input w-full">
+              <select value={form.state_id || ''} onChange={onStateChange} className="input w-full" aria-label="State" required={!form.property_id}>
                 <option value="">— Select state —</option>
                 {states.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
