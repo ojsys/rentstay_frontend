@@ -88,7 +88,7 @@ const StaysExplore = () => {
 
   const filters = Object.fromEntries(
     FILTERS.map((k) => [k, searchParams.get(k)]).filter(([, v]) => v));
-  const sort = searchParams.get('sort') || 'newest';
+  const sort = searchParams.get('sort') || 'mixed';
 
   const update = (changes) => {
     const next = new URLSearchParams(searchParams);
@@ -99,7 +99,7 @@ const StaysExplore = () => {
   const stays = useInfiniteQuery({
     queryKey: ['stays-explore', filters, sort],
     queryFn: ({ pageParam }) => staysAPI
-      .listListings({ ...filters, sort, page: pageParam, page_size: 24, public: 1, grouped: 1 })
+      .listListings({ ...filters, sort, page: pageParam, page_size: 24, public: 1 })
       .then((r) => r.data),
     initialPageParam: 1,
     getNextPageParam: (last, pages) => (last.next ? pages.length + 1 : undefined),
@@ -201,7 +201,8 @@ const StaysExplore = () => {
               <h1 className="text-lg font-semibold text-dark-900">
                 {total} place{total !== 1 ? 's' : ''} to stay{chosenState ? ` in ${chosenState}` : ''}
               </h1>
-              <select aria-label="Sort stays" value={sort} onChange={(e) => update({ sort: e.target.value === 'newest' ? '' : e.target.value })} className="input w-auto text-sm">
+              <select aria-label="Sort stays" value={sort} onChange={(e) => update({ sort: e.target.value === 'mixed' ? '' : e.target.value })} className="input w-auto text-sm">
+                <option value="mixed">A mix of everything</option>
                 <option value="newest">Newest first</option>
                 <option value="price_low">Price: low to high</option>
                 <option value="price_high">Price: high to low</option>

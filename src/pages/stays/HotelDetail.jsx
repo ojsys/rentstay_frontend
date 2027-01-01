@@ -99,7 +99,7 @@ const HotelDetail = () => {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {rooms.data.map((room) => (
-                  <StayCard key={room.id} listing={room} checkIn={dates.check_in} checkOut={dates.check_out} guests={dates.guests || 1} />
+                  <StayCard key={room.id} listing={room} showHotel={false} checkIn={dates.check_in} checkOut={dates.check_out} guests={dates.guests || 1} />
                 ))}
               </div>
             )}

@@ -82,7 +82,7 @@ const Home = () => {
   const { data: featuredStays = [], isLoading: staysLoading } = useQuery({
     queryKey: ['home-featured-stays'],
     queryFn: async () => {
-      const res = await staysAPI.listListings({ page_size: 10, public: 1, grouped: 1 });
+      const res = await staysAPI.listListings({ page_size: 10, public: 1, sort: 'mixed' });
       const results = res.data.results || res.data || [];
       return results.slice(0, 10);
     },
