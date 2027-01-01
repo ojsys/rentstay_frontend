@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { Search, MapPin, Calendar, Users, SlidersHorizontal, Zap, Loader2, X } from 'lucide-react';
+import { SlidersHorizontal, Zap, Loader2, X } from 'lucide-react';
 import { staysAPI } from '../../services/api';
 import StayCard from '../../components/stays/StayCard';
+import StaySearchBar from '../../components/stays/StaySearchBar';
 import { AMENITY_OPTIONS } from '../../utils/stayOptions';
-import { addDays, todayISO } from '../../utils/dates';
 import { getErrorMessage } from '../../utils/errors';
 
 const SPACE_TYPES = [
@@ -32,74 +32,6 @@ const Pill = ({ active, onClick, children }) => (
 );
 
 const Count = ({ children }) => <span className="text-xs opacity-60">{children}</span>;
-
-const SearchBar = ({ params, onSearch }) => {
-  const [where, setWhere] = useState(params.get('city') || '');
-  const [checkIn, setCheckIn] = useState(params.get('check_in') || '');
-  const [checkOut, setCheckOut] = useState(params.get('check_out') || '');
-  const [guests, setGuests] = useState(Math.max(1, Number(params.get('guests')) || 1));
-
-  const changeCheckIn = (value) => {
-    setCheckIn(value);
-    // Dates only filter as a pair, so keep the pair valid.
-    if (value && (!checkOut || checkOut <= value)) setCheckOut(addDays(value, 1));
-  };
-
-  const submit = (e) => {
-    e.preventDefault();
-    const start = checkIn || (checkOut ? addDays(checkOut, -1) : '');
-    onSearch({ city: where.trim(), check_in: start, check_out: checkOut, guests: guests > 1 ? guests : '' });
-  };
-
-  const field = 'flex items-center gap-2 px-4 py-3 border-b md:border-b-0 md:border-r border-gray-100';
-  const label = 'block text-[10px] font-bold text-dark-500 uppercase tracking-wider';
-  const step = 'w-6 h-6 rounded-full border border-gray-300 flex items-center justify-center text-dark-600 hover:border-dark-400 text-sm font-bold';
-
-  return (
-    <form onSubmit={submit} className="flex flex-col md:flex-row md:items-center bg-white rounded-2xl border border-gray-200 shadow-soft overflow-hidden">
-      <div className={`flex-1 ${field}`}>
-        <MapPin size={16} className="text-primary flex-shrink-0" />
-        <div className="flex-1">
-          <label htmlFor="stay-where" className={label}>Where</label>
-          <input id="stay-where" type="text" placeholder="City, area or hotel name" value={where} onChange={(e) => setWhere(e.target.value)}
-            className="w-full outline-none text-dark-800 text-sm bg-transparent placeholder-dark-400" />
-        </div>
-      </div>
-      <div className={field}>
-        <Calendar size={16} className="text-dark-400 flex-shrink-0" />
-        <div>
-          <label htmlFor="stay-in" className={label}>Check in</label>
-          <input id="stay-in" type="date" value={checkIn} min={todayISO()} onChange={(e) => changeCheckIn(e.target.value)}
-            className="outline-none text-dark-800 text-sm bg-transparent cursor-pointer" />
-        </div>
-      </div>
-      <div className={field}>
-        <Calendar size={16} className="text-dark-400 flex-shrink-0" />
-        <div>
-          <label htmlFor="stay-out" className={label}>Check out</label>
-          <input id="stay-out" type="date" value={checkOut} min={addDays(checkIn || todayISO(), 1)} onChange={(e) => setCheckOut(e.target.value)}
-            className="outline-none text-dark-800 text-sm bg-transparent cursor-pointer" />
-        </div>
-      </div>
-      <div className={field}>
-        <Users size={16} className="text-dark-400 flex-shrink-0" />
-        <div>
-          <span className={label}>Guests</span>
-          <div className="flex items-center gap-2">
-            <button type="button" aria-label="Fewer guests" onClick={() => setGuests((g) => Math.max(1, g - 1))} className={step}>−</button>
-            <span className="text-sm font-medium text-dark-800 w-4 text-center">{guests}</span>
-            <button type="button" aria-label="More guests" onClick={() => setGuests((g) => Math.min(30, g + 1))} className={step}>+</button>
-          </div>
-        </div>
-      </div>
-      <div className="px-3 py-2">
-        <button type="submit" className="bg-primary hover:bg-primary-600 text-white rounded-xl px-5 py-3 flex items-center gap-2 font-semibold text-sm transition-all hover:shadow-md w-full md:w-auto justify-center">
-          <Search size={16} /> Search
-        </button>
-      </div>
-    </form>
-  );
-};
 
 const FilterPanel = ({ params, onApply }) => {
   const [form, setForm] = useState(() =>
@@ -167,7 +99,7 @@ const StaysExplore = () => {
   const stays = useInfiniteQuery({
     queryKey: ['stays-explore', filters, sort],
     queryFn: ({ pageParam }) => staysAPI
-      .listListings({ ...filters, sort, page: pageParam, page_size: 24, public: 1 })
+      .listListings({ ...filters, sort, page: pageParam, page_size: 24, public: 1, grouped: 1 })
       .then((r) => r.data),
     initialPageParam: 1,
     getNextPageParam: (last, pages) => (last.next ? pages.length + 1 : undefined),
@@ -195,7 +127,7 @@ const StaysExplore = () => {
       <div className="bg-white border-b border-gray-200 shadow-sm">
         <div className="container-custom py-4">
           {/* Remounted when the URL changes, so Back and Clear update the boxes. */}
-          <SearchBar key={['city', 'check_in', 'check_out', 'guests'].map((k) => filters[k] || '').join('|')} params={searchParams} onSearch={update} />
+          <StaySearchBar key={['city', 'check_in', 'check_out', 'guests'].map((k) => filters[k] || '').join('|')} params={searchParams} onSearch={update} />
 
           <div className="mt-4 space-y-3">
             <div className="flex items-center gap-2 overflow-x-auto pb-1" role="group" aria-label="State">
@@ -267,7 +199,7 @@ const StaysExplore = () => {
           <>
             <div className="flex items-center justify-between gap-4 mb-6">
               <h1 className="text-lg font-semibold text-dark-900">
-                {total} stay{total !== 1 ? 's' : ''}{chosenState ? ` in ${chosenState}` : ''}
+                {total} place{total !== 1 ? 's' : ''} to stay{chosenState ? ` in ${chosenState}` : ''}
               </h1>
               <select aria-label="Sort stays" value={sort} onChange={(e) => update({ sort: e.target.value === 'newest' ? '' : e.target.value })} className="input w-auto text-sm">
                 <option value="newest">Newest first</option>

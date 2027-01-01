@@ -19,6 +19,9 @@ export const listingPath = (listing, search = '') => {
   return `/stays/listings/${key}${search || ''}`;
 };
 
+/** In-app route for a hotel: all its rooms on one page. */
+export const hotelPath = (hotel, search = '') => `/stays/hotels/${hotel.slug}${search}`;
+
 /** The URL to give someone else — previews correctly in chat apps. */
 export const listingShareUrl = (listing) => shareUrl('stay', listing);
 

@@ -39,6 +39,7 @@ import EditProperty from './pages/EditProperty';
 import BulkImportProperties from './pages/BulkImportProperties';
 import HostNewListing from './pages/stays/HostNewListing';
 import ListingDetail from './pages/stays/ListingDetail';
+import HotelDetail from './pages/stays/HotelDetail';
 import GuestBookings from './pages/stays/GuestBookings';
 import BookingDetail from './pages/stays/BookingDetail';
 import HostBookings from './pages/stays/HostBookings';
@@ -69,6 +70,8 @@ const PackageDetail = lazy(() => import('./pages/experiences/PackageDetail'));
 const ProviderDashboard = lazy(() => import('./pages/experiences/ProviderDashboard'));
 const ProviderListingEditor = lazy(() => import('./pages/experiences/ProviderListingEditor'));
 const StaffExperiences = lazy(() => import('./pages/dashboard/StaffExperiences'));
+const StaffInterns = lazy(() => import('./pages/dashboard/StaffInterns'));
+const InternDashboard = lazy(() => import('./pages/dashboard/InternDashboard'));
 const lazyPage = (page) => (
   <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center"><div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>}>
     {createElement(page)}
@@ -173,6 +176,8 @@ function App() {
               <Route path="commissions" element={<AgentDashboardCommissions />} />
               <Route path="payouts" element={<AgentDashboardPayouts />} />
             </Route>
+            {/* Interns: referral link, hosts and earnings */}
+            <Route path="/intern/dashboard" element={lazyPage(InternDashboard)} />
             <Route path="/payment/callback" element={<PaymentCallback />} />
             <Route path="/messages" element={<Messages />} />
             <Route path="/notifications" element={<Notifications />} />
@@ -200,6 +205,7 @@ function App() {
             <Route path="/stays/host/listings" element={<HostMyListings />} />
             <Route path="/stays/listings/:id/edit" element={<HostEditListing />} />
             <Route path="/stays/listings/:id" element={<ListingDetail />} />
+            <Route path="/stays/hotels/:slug" element={<HotelDetail />} />
             <Route path="/stays/listings/:id/availability" element={<HostListingAvailability />} />
             <Route path="/stays/bookings" element={<GuestBookings />} />
             <Route path="/stays/bookings/:id" element={<BookingDetail />} />
@@ -220,6 +226,7 @@ function App() {
               <Route path="legal" element={<StaffLegal />} />
               <Route path="pricing" element={<StaffPricing />} />
               <Route path="experiences" element={lazyPage(StaffExperiences)} />
+              <Route path="interns" element={lazyPage(StaffInterns)} />
               <Route path="health" element={<StaffHealth />} />
               <Route path="users" element={<StaffUsers />} />
               <Route path="payments" element={<StaffPayments />} />

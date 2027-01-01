@@ -64,6 +64,7 @@ const HostEditListing = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [properties, setProperties] = useState([]);
+  const [hotels, setHotels] = useState([]);
   const [states, setStates] = useState([]);
   const [lgas, setLgas] = useState([]);
   const [form, setForm] = useState({});
@@ -91,6 +92,7 @@ const HostEditListing = () => {
           longitude: data?.longitude || '',
           address: data?.address || '',
           area: data?.area || '',
+          hotel_name: data?.hotel?.name || '',
           directions: data?.directions || '',
           show_exact_location: Boolean(data?.show_exact_location),
         });
@@ -109,6 +111,11 @@ const HostEditListing = () => {
     };
     load();
   }, [id, navigate]);
+
+  useEffect(() => {
+    // Only suggestions for the name box, so a failure here can be ignored.
+    staysAPI.myHotels().then((r) => setHotels(r.data.results || [])).catch(() => {});
+  }, []);
 
   const onChange = (e) => {
     const { name, type, checked, value } = e.target;
@@ -420,6 +427,23 @@ const HostEditListing = () => {
                 onChange={(val) => setForm(prev => ({ ...prev, description: val }))}
               />
             </div>
+          </div>
+          <div>
+            <FieldLabel optional>Hotel or building name</FieldLabel>
+            <input
+              name="hotel_name"
+              list="my-hotels"
+              maxLength={120}
+              value={form.hotel_name || ''}
+              onChange={onChange}
+              className="input w-full"
+              aria-label="Hotel or building name"
+              placeholder="e.g. Hill Station Hotel"
+            />
+            <datalist id="my-hotels">{hotels.map(h => <option key={h.id} value={h.name} />)}</datalist>
+            <p className="text-xs text-dark-400 mt-1">
+              Listing several rooms? Use the same name on each and guests see them together on one page.
+            </p>
           </div>
           <div>
             <FieldLabel>Kind of place</FieldLabel>

@@ -65,6 +65,7 @@ const HostNewListing = () => {
   const isSuperAgent = user?.user_type === 'super_agent';
   const [loading, setLoading] = useState(false);
   const [properties, setProperties] = useState([]);
+  const [hotels, setHotels] = useState([]);
   const [states, setStates] = useState([]);
   const [lgas, setLgas] = useState([]);
   const [form, setForm] = useState({
@@ -73,6 +74,7 @@ const HostNewListing = () => {
     description: '',
     listing_type: 'entire',
     place_type: '',
+    hotel_name: '',
     capacity_adults: 2,
     beds: 1,
     bathrooms: 1,
@@ -124,6 +126,11 @@ const HostNewListing = () => {
       setLgas([]);
     }
   };
+
+  useEffect(() => {
+    // Only suggestions for the name box, so a failure here can be ignored.
+    staysAPI.myHotels().then((r) => setHotels(r.data.results || [])).catch(() => {});
+  }, []);
 
   const onChange = (e) => {
     const { name, type, checked, value } = e.target;
@@ -304,6 +311,23 @@ const HostNewListing = () => {
                 />
               </div>
 
+              <div>
+                <FieldLabel optional>Hotel or building name</FieldLabel>
+                <input
+                  name="hotel_name"
+                  list="my-hotels"
+                  maxLength={120}
+                  value={form.hotel_name}
+                  onChange={onChange}
+                  className="input w-full"
+                  aria-label="Hotel or building name"
+                  placeholder="e.g. Hill Station Hotel"
+                />
+                <datalist id="my-hotels">{hotels.map(h => <option key={h.id} value={h.name} />)}</datalist>
+                <p className="text-xs text-dark-400 mt-1">
+                  Listing several rooms? Use the same name on each and guests see them together on one page.
+                </p>
+              </div>
               <div>
                 <FieldLabel>Kind of place *</FieldLabel>
                 <select name="place_type" value={form.place_type} onChange={onChange} className="input w-full" aria-label="Kind of place" required>

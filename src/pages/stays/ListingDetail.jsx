@@ -15,7 +15,7 @@ import AvailabilityCalendar from '../../components/stays/AvailabilityCalendar';
 // Leaflet is ~150 KB — loaded only when a listing page is actually opened.
 const StayMap = lazy(() => import('../../components/stays/StayMap'));
 import { nightsBetween, buildUnavailableSet, fromISODate } from '../../utils/dates';
-import { listingShareUrl } from '../../utils/links';
+import { hotelPath, listingShareUrl } from '../../utils/links';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import ShareButton from '../../components/common/ShareButton';
 import { ShareLinks, FloatingShare } from '../../components/common/SocialShare';
@@ -283,6 +283,11 @@ const ListingDetail = () => {
       {/* Title row */}
       <div className="container-custom pb-4">
         <h1 className="text-2xl md:text-3xl font-display font-bold text-dark-900 mb-1">{listing.title}</h1>
+        {listing.hotel && (
+          <Link to={hotelPath(listing.hotel)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline mb-1">
+            <Building2 size={14} /> See all rooms at {listing.hotel.name}
+          </Link>
+        )}
         <div className="flex flex-wrap items-center gap-3 text-sm text-dark-600">
           {listing.avg_rating
             ? <span className="flex items-center gap-1"><Star size={13} className="fill-yellow-400 text-yellow-400" /> {listing.avg_rating} <span className="text-dark-500">({listing.review_count} review{listing.review_count !== 1 ? 's' : ''})</span></span>

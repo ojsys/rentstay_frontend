@@ -29,6 +29,7 @@ const KIND_STYLES = {
   rental: 'bg-sky-50 text-sky-700',
   stays: 'bg-amber-50 text-amber-700',
   agent: 'bg-violet-50 text-violet-700',
+  referral: 'bg-emerald-50 text-emerald-700',
 };
 
 const naira = (value) => `₦${Number(value || 0).toLocaleString(undefined, {
@@ -134,6 +135,7 @@ const StaffPayouts = () => {
     { key: 'rental', label: 'Landlords' },
     { key: 'stays', label: 'Hosts' },
     { key: 'agent', label: 'Agents' },
+    { key: 'referral', label: 'Interns' },
   ];
 
   return (

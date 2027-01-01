@@ -27,6 +27,11 @@ const Dashboard = () => {
     return <Navigate to="/experiences/provider" replace />;
   }
 
+  // Interns bring in hosts and earn from their bookings
+  if (user?.user_type === 'intern') {
+    return <Navigate to="/intern/dashboard" replace />;
+  }
+
   // Super agents get the platform-wide dashboard
   if (user?.user_type === 'super_agent') {
     return <Navigate to="/super-agent/dashboard" replace />;

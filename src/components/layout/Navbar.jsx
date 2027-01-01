@@ -4,7 +4,7 @@ import {
   Home, Building2, LogIn, UserPlus, LayoutDashboard, LogOut, Menu, X,
   User as UserIcon, ChevronDown, Edit, Shield, FileText, Mail,
   Calendar, Bed, PlusCircle, Users, Bell, ChevronRight,
-  CreditCard, Wrench, Upload, Compass
+  CreditCard, Wrench, Upload, Compass, Handshake
 } from 'lucide-react';
 import useAuthStore from '../../store/authStore';
 import NotificationBell from '../common/NotificationBell';
@@ -22,6 +22,8 @@ const Navbar = () => {
   const location = useLocation();
 
   const isLandlord = user?.user_type === 'landlord';
+  // Rent and bookings as a customer: nothing here applies to these accounts.
+  const showsRenterLinks = !isLandlord && user?.user_type !== 'intern';
   const isSuperAgent = user?.user_type === 'super_agent';
   const isStaff = user?.is_staff || user?.user_type === 'admin';
   const dashboardPath =
@@ -29,6 +31,7 @@ const Navbar = () => {
     : isSuperAgent ? '/super-agent/dashboard'
     : user?.user_type === 'agent' ? '/agent/dashboard/home'
     : user?.user_type === 'provider' ? '/experiences/provider'
+    : user?.user_type === 'intern' ? '/intern/dashboard'
     : isStaff ? '/staff/dashboard/home'
     : '/dashboard';
   const isDashboardRoute =
@@ -172,7 +175,7 @@ const Navbar = () => {
                         Notifications
                       </Link>
                       {/* Non-landlord items (tenants/guests still see these) */}
-                      {!isLandlord && (
+                      {showsRenterLinks && (
                         <>
                           <Link
                             to="/applications"
@@ -210,6 +213,16 @@ const Navbar = () => {
                             My Stays
                           </Link>
                         </>
+                      )}
+                      {/* For interns whose own dashboard is something else */}
+                      {user?.is_intern && user.user_type !== 'intern' && (
+                        <Link
+                          to="/intern/dashboard"
+                          onClick={() => setIsUserMenuOpen(false)}
+                          className="block px-4 py-2 text-sm text-dark-700 hover:bg-gray-50"
+                        >
+                          Referrals
+                        </Link>
                       )}
                       {(experiencesVisible || user?.user_type === 'provider') && (
                         <Link
@@ -374,7 +387,7 @@ const Navbar = () => {
                     </div>
 
                     {/* Activity Section - only for non-landlords */}
-                    {!isLandlord && (
+                    {showsRenterLinks && (
                       <div className="px-2 py-2 border-t border-gray-100">
                         <p className="px-3 text-xs font-semibold text-dark-400 uppercase tracking-wider mb-2">
                           Activity
@@ -431,7 +444,7 @@ const Navbar = () => {
                     )}
 
                     {/* Stays Section - only for non-landlords */}
-                    {!isLandlord && (
+                    {showsRenterLinks && (
                       <div className="px-2 py-2 border-t border-gray-100">
                         <p className="px-3 text-xs font-semibold text-dark-400 uppercase tracking-wider mb-2">
                           Short-Term Stays
@@ -443,6 +456,19 @@ const Navbar = () => {
                         >
                           <Bed size={20} className="flex-shrink-0" />
                           <span className="font-medium">My Stays</span>
+                        </Link>
+                      </div>
+                    )}
+
+                    {user?.is_intern && user.user_type !== 'intern' && (
+                      <div className="px-2 py-2 border-t border-gray-100">
+                        <Link
+                          to="/intern/dashboard"
+                          onClick={() => setIsMobileMenuOpen(false)}
+                          className="flex items-center space-x-3 px-3 py-3 text-dark-700 hover:bg-primary-50 hover:text-primary rounded-lg transition-all active:scale-95"
+                        >
+                          <Handshake size={20} className="flex-shrink-0" />
+                          <span className="font-medium">Referrals</span>
                         </Link>
                       </div>
                     )}

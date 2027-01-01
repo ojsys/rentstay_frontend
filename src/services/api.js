@@ -336,6 +336,8 @@ export const dashboardAPI = {
 // Stays (short-term rentals)
 export const staysAPI = {
   listListings: (params) => api.get('/stays/listings/', { params }),
+  getHotel: (slug) => api.get(`/stays/hotels/${slug}/`),
+  myHotels: () => api.get('/stays/hotels/', { params: { mine: 1 } }),
   facets: (params) => api.get('/stays/listings/facets/', { params }),
   getListing: (id) => api.get(`/stays/listings/${id}/`),
   createListing: (data) => api.post('/stays/listings/', data),
@@ -612,4 +614,18 @@ export const staffExperiencesAPI = {
   decideListing: (id, action, note) => api.post(`/staff/experiences/listings/${id}/decide/`, { action, note }),
   refunds: (status) => api.get('/staff/experiences/refunds/', { params: { status } }),
   markRefunded: (id, reference) => api.post(`/staff/experiences/refunds/${id}/mark-paid/`, { reference }),
+};
+
+// ── Intern referrals ─────────────────────────────────────────────────────────
+export const internAPI = {
+  dashboard: () => api.get('/interns/dashboard/'),
+  requestPayout: (data) => api.post('/interns/payouts/', data),
+  checkCode: (code) => api.get(`/referrals/code/${encodeURIComponent(code)}/`),
+};
+
+export const staffInternsAPI = {
+  list: () => api.get('/staff/interns/'),
+  add: (data) => api.post('/staff/interns/', data),
+  get: (id) => api.get(`/staff/interns/${id}/`),
+  act: (id, payload) => api.post(`/staff/interns/${id}/`, payload),
 };

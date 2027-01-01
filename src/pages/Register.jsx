@@ -1,9 +1,11 @@
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { createElement, useState, useEffect } from 'react';
-import { Mail, Lock, User, Phone, UserPlus, Home, Building2, Eye, EyeOff, Briefcase, Bed, Compass } from 'lucide-react';
+import { Mail, Lock, User, Phone, UserPlus, Home, Building2, Eye, EyeOff, Briefcase, Bed, Compass, Ticket } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import useAuthStore from '../store/authStore';
+import { internAPI } from '../services/api';
+import { forgetReferral, recallReferral, rememberReferral } from '../utils/referral';
 
 const ACCOUNT_TYPES = [
   { type: 'guest', icon: Bed, title: "I'm a Guest", sub: 'Booking a short stay', note: 'Book stays by the night — no tenancy needed' },
@@ -13,6 +15,9 @@ const ACCOUNT_TYPES = [
   // For people who only run experiences — tours, venues, food. No property needed.
   { type: 'provider', icon: Compass, title: 'I run experiences', sub: 'Tours, venues, food & culture', note: 'Get booked by visitors staying nearby' },
 ];
+
+// Accounts that can take bookings, so a referral code means something.
+const HOST_TYPES = ['landlord', 'agent', 'provider'];
 
 const Register = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -26,6 +31,21 @@ const Register = () => {
 
   const inviteToken = searchParams.get('invite');
   const password = watch('password');
+  const referralCode = (watch('referral_code') || '').trim();
+  // null while unknown, so nothing is claimed about a code still being typed.
+  const [referral, setReferral] = useState(null);
+
+  useEffect(() => {
+    setReferral(null);
+    if (referralCode.length < 5) return undefined;
+    let current = true;
+    const timer = setTimeout(() => {
+      internAPI.checkCode(referralCode)
+        .then(({ data }) => current && setReferral(data))
+        .catch(() => {}); // The server checks it again on submit.
+    }, 400);
+    return () => { current = false; clearTimeout(timer); };
+  }, [referralCode]);
 
   // Pre-fill fields if coming from an invite link
   useEffect(() => {
@@ -35,6 +55,10 @@ const Register = () => {
     if (email) setValue('email', email);
     if (firstName) setValue('first_name', firstName);
     if (lastName) setValue('last_name', lastName);
+    const ref = searchParams.get('ref');
+    if (ref) rememberReferral(ref);
+    const savedRef = ref || recallReferral();
+    if (savedRef) setValue('referral_code', savedRef);
     if (inviteToken) setUserType('tenant');
     // "List your experience" links arrive with the type already chosen.
     else if (ACCOUNT_TYPES.some(t => t.type === searchParams.get('type'))) setUserType(searchParams.get('type'));
@@ -58,6 +82,7 @@ const Register = () => {
       const result = await registerUser(registrationData);
       if (result.success) {
         toast.success('Account created successfully!');
+        forgetReferral();
         if (inviteToken) {
           navigate(`/invite/${inviteToken}`);
         } else if (userType === 'agent') {
@@ -69,7 +94,7 @@ const Register = () => {
           navigate('/dashboard');
         }
       } else {
-        const errorMsg = result.error?.email?.[0] || result.error?.detail || 'Registration failed';
+        const errorMsg = result.error?.email?.[0] || result.error?.referral_code?.[0] || result.error?.detail || 'Registration failed';
         toast.error(errorMsg);
       }
     } catch (error) {
@@ -265,6 +290,30 @@ const Register = () => {
                   <p className="text-red-500 text-sm mt-1">{errors.password_confirm.message}</p>
                 )}
               </div>
+
+              {/* Referral code: for hosts, or anyone who arrived with one */}
+              {(HOST_TYPES.includes(userType) || referralCode) && (
+                <div>
+                  <label className="label" htmlFor="referral_code">Referral code (optional)</label>
+                  <div className="relative">
+                    <Ticket className="absolute left-3 top-1/2 transform -translate-y-1/2 text-dark-400" size={20} />
+                    <input
+                      id="referral_code"
+                      type="text"
+                      autoCapitalize="characters"
+                      autoComplete="off"
+                      {...register('referral_code')}
+                      className="input pl-10 uppercase"
+                    />
+                  </div>
+                  {referral?.valid && (
+                    <p className="text-emerald-700 text-sm mt-1">Referred by {referral.referred_by}</p>
+                  )}
+                  {referral && !referral.valid && (
+                    <p className="text-red-500 text-sm mt-1">We don't recognise this code. Check it, or clear the field to continue.</p>
+                  )}
+                </div>
+              )}
 
               {/* Submit Button */}
               <button
